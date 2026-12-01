@@ -2,7 +2,7 @@
 from enum import Enum
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class SchemaBase(BaseModel):
@@ -60,7 +60,7 @@ class ProductSpecification(SchemaBase):
     project_summary: str = Field(min_length=20)
 
     functional_requirements: list[FunctionalRequirement] = Field(
-        min_length=1
+        default_factory=list
     )
 
     non_functional_requirements: list[NonFunctionalRequirement] = Field(
@@ -72,8 +72,19 @@ class ProductSpecification(SchemaBase):
     )
 
     acceptance_criteria: list[AcceptanceCriterion] = Field(
-        min_length=1
+        default_factory=1
     )
+
+    @model_validator(mode="after")
+    def validate_ready_specification(self):
+        if self.status == SpecificationStatus.READY:
+            if not self.functional_requirements:
+                raise ValueError("A ready specification must contain at least one functional requirement.")
+
+            if not self.acceptance_criteria:
+                raise ValueError("A ready specification must contain at least one acceptance criterion.")
+
+        return self
 
     assumptions: list[str] = Field(default_factory=list)
 

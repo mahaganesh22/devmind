@@ -143,3 +143,48 @@ def test_empty_optional_lists_are_allowed(valid_specification_data):
     assert specification.user_stories == []
     assert specification.assumptions == []
     assert specification.open_questions == []
+
+def test_needs_clarification_allows_empty_requirements(
+    valid_specification_data,
+):
+    valid_specification_data["status"] = (
+        SpecificationStatus.NEEDS_CLARIFICATION
+    )
+    valid_specification_data["functional_requirements"] = []
+    valid_specification_data["acceptance_criteria"] = []
+
+    specification = ProductSpecification(**valid_specification_data)
+
+    assert specification.status == SpecificationStatus.NEEDS_CLARIFICATION
+    assert specification.functional_requirements == []
+    assert specification.acceptance_criteria == []
+
+
+def test_rejected_allows_empty_requirements(valid_specification_data):
+    valid_specification_data["status"] = SpecificationStatus.REJECTED
+    valid_specification_data["functional_requirements"] = []
+    valid_specification_data["acceptance_criteria"] = []
+
+    specification = ProductSpecification(**valid_specification_data)
+
+    assert specification.status == SpecificationStatus.REJECTED
+    assert specification.functional_requirements == []
+    assert specification.acceptance_criteria == []
+
+
+def test_ready_rejects_empty_functional_requirements(
+    valid_specification_data,
+):
+    valid_specification_data["functional_requirements"] = []
+
+    with pytest.raises(ValidationError):
+        ProductSpecification(**valid_specification_data)
+
+
+def test_ready_rejects_empty_acceptance_criteria(
+    valid_specification_data,
+):
+    valid_specification_data["acceptance_criteria"] = []
+
+    with pytest.raises(ValidationError):
+        ProductSpecification(**valid_specification_data)

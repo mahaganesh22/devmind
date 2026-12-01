@@ -5,4 +5,4 @@ __pycache__/
 .pytest_cache/
 *.pyc
 notes
-../project_description.txt
+issues
