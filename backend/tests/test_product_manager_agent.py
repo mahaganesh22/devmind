@@ -135,8 +135,8 @@ def test_agent_generates_valid_specification(
     assert call_kwargs["model"] == "test-model"
     assert "task management application" in call_kwargs["contents"]
     assert (
-        call_kwargs["config"].response_schema
-        == ProductSpecification
+        call_kwargs["config"].response_json_schema
+        == ProductSpecification.model_json_schema()
     )
 
 
